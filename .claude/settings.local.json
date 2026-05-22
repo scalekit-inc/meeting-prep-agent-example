@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(claude *)",
+      "mcp__plugin_agent-auth_scalekit__search_docs",
+      "Bash(python3 -m py_compile main.py filter_meetings.py lookup_contact.py lookup_gmail.py lookup_slack.py generate_brief.py deliver_brief.py)",
+      "Bash(python3 -m py_compile deliver_brief.py)"
+    ]
+  }
+}
