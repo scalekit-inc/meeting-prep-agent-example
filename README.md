@@ -2,7 +2,7 @@
 
 A Python agent that scans your Google Calendar for upcoming external meetings, pulls relevant context from HubSpot, Gmail, and Slack, then generates a pre-meeting brief with Claude and posts it to Slack. Built on the [Scalekit Python SDK](https://pypi.org/project/scalekit-sdk-python/) so you never write OAuth code yourself.
 
-This is a reference implementation — six small modules you can read end-to-end and adapt to your own stack.
+This is a reference implementation with six small modules you can read end-to-end and adapt to your own stack.
 
 ## How it works
 
@@ -17,7 +17,7 @@ main.py
        -> deliver_brief.py  # Print to terminal + send Slack notification
 ```
 
-Meetings run one at a time. No database, no scheduler, no background process — just run `python main.py` whenever you want a fresh brief.
+Meetings run one at a time. No database, no scheduler, no background process. Just run `python main.py` whenever you want a fresh brief.
 
 ## Architecture
 
@@ -59,7 +59,7 @@ flowchart TD
 
 Before you start, make sure you have:
 
-- A [Scalekit account](https://app.scalekit.com) — free to sign up
+- A [Scalekit account](https://app.scalekit.com): free to sign up
 - Python 3.11+
 - An [Anthropic API key](https://console.anthropic.com/account/keys)
 - Access to authorize apps in Google Calendar, Gmail, HubSpot, and Slack
@@ -83,12 +83,12 @@ Next, create a connection for each service. Go to **AgentKit → Connections →
 
 Here's what to configure for each one:
 
-1. **Google Calendar** — choose Google Calendar. Scalekit pre-configures the `calendar.readonly` scope. Save.
-2. **HubSpot** — choose HubSpot. Scalekit sets up the OAuth app. `contacts` and `companies` read access is enough. Save.
-3. **Gmail** — choose Gmail. The default `gmail.readonly` scope is all you need. Save.
-4. **Slack** — choose Slack. Set scopes: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `chat:write`. Save.
+1. **Google Calendar**: choose Google Calendar. Scalekit pre-configures the `calendar.readonly` scope. Save.
+2. **HubSpot**: choose HubSpot. Scalekit sets up the OAuth app. `contacts` and `companies` read access is enough. Save.
+3. **Gmail**: choose Gmail. The default `gmail.readonly` scope is all you need. Save.
+4. **Slack**: choose Slack. Set scopes: `channels:read`, `groups:read`, `channels:history`, `groups:history`, `chat:write`. Save.
 
-You don't need to authorize any of these yet — the first run will print a link for each one.
+You don't need to authorize any of these yet: the first run will print a link for each one.
 
 ## 2. Install and configure
 
@@ -111,7 +111,7 @@ Now open `.env` and fill in your values:
 | `SCALEKIT_ENV_URL`              | Your Scalekit environment URL (from API Credentials)               |
 | `SCALEKIT_CLIENT_ID`            | Scalekit client ID                                                 |
 | `SCALEKIT_CLIENT_SECRET`        | Scalekit client secret                                             |
-| `SCALEKIT_USER_ID`              | Your work email — this is how Scalekit ties tokens to you          |
+| `SCALEKIT_USER_ID`              | Your work email: this is how Scalekit ties tokens to you          |
 | `ANTHROPIC_API_KEY`             | Your Anthropic API key                                             |
 | `SLACK_NOTIFICATION_CHANNEL_ID` | The channel ID where briefs get posted (starts with `C` or `G`)   |
 
@@ -183,7 +183,7 @@ Brief for Acme Inc - Jane Doe - May 22
 
 ## Slack Context
 - Internal channel #acme-deal: solutions team flagged Acme's IdP is Okta; integration ~3 days.
-- Contract length discussion — Acme pushed for 1-yr term over 2-yr.
+- Contract length discussion: Acme pushed for 1-yr term over 2-yr.
 
 ## Talking Points
 - Walk through the revised SSO + SCIM bundle pricing.
@@ -210,17 +210,17 @@ The same brief lands in whatever channel you set as `SLACK_NOTIFICATION_CHANNEL_
 
 - **Add a new connector.** Create the connection in Scalekit, then add a `lookup_*.py` that mirrors the existing ones (`get_or_create_connected_account` → `execute_tool` → read `resp.data`). Wire it into `process_meeting()` in `main.py`. The [Scalekit connector catalog](https://docs.scalekit.com/agentkit/connectors/) has all the tool names.
 - **Change the brief format.** Edit `PROMPT_TEMPLATE` in `generate_brief.py`. It returns plain markdown, so nothing else needs to change.
-- **Swap the LLM.** `generate_brief.py` uses the Anthropic SDK. Replace the client with OpenAI or any other provider — the rest of the pipeline doesn't care.
-- **Run on a schedule.** Point `cron` or a GitHub Actions workflow at `python main.py`. It's safe to run repeatedly within a 48-hour window, but it doesn't deduplicate across runs — add a simple state file if you only want each meeting briefed once.
+- **Swap the LLM.** `generate_brief.py` uses the Anthropic SDK. Replace the client with OpenAI or any other provider; the rest of the pipeline doesn't care.
+- **Run on a schedule.** Point `cron` or a GitHub Actions workflow at `python main.py`. It's safe to run repeatedly within a 48-hour window, but it doesn't deduplicate across runs. Add a simple state file if you only want each meeting briefed once.
 
 ## Troubleshooting
 
 | Symptom | What to do |
 | ------- | ---------- |
-| `KeyError: 'SCALEKIT_ENV_URL'` | You haven't filled in `.env` yet — copy `.env.example` to `.env` and add your values. |
+| `KeyError: 'SCALEKIT_ENV_URL'` | You haven't filled in `.env` yet: copy `.env.example` to `.env` and add your values. |
 | `ConnectionError` on startup | The Scalekit client connects at startup. Double-check `SCALEKIT_ENV_URL` for typos and make sure your environment is reachable. |
 | Connector keeps showing "not active" | Open the authorization link in the same browser where you're logged into your Scalekit account, complete the flow, then run again. |
 | No external meetings found | The agent only looks 48 hours ahead and skips meetings where everyone shares your email domain. Try adding an external attendee to a test calendar event. |
 | Slack notification didn't arrive | The Slack bot needs to be a member of the target channel. Re-invite it from inside Slack if needed. |
-| `SLACK_NOTIFICATION_CHANNEL_ID` error | The value needs to start with `C` (public channel) or `G` (private channel) — not `U` (user) or `D` (DM). Open the channel in Slack → About → scroll to the bottom to find the right ID. |
+| `SLACK_NOTIFICATION_CHANNEL_ID` error | The value needs to start with `C` (public channel) or `G` (private channel), not `U` (user) or `D` (DM). Open the channel in Slack → About → scroll to the bottom to find the right ID. |
 
