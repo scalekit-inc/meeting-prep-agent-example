@@ -10,7 +10,9 @@ load_dotenv()
 
 # Must match the Connection name you create in Scalekit dashboard
 # (AgentKit -> Connections -> Create Connection -> Google Calendar).
-CONNECTOR_NAME = "meeting-prep-google-calendar"
+# Override via the CALENDAR_CONNECTION_NAME env var if your dashboard uses a
+# different name.
+CONNECTOR_NAME = os.environ.get("CALENDAR_CONNECTION_NAME", "meeting-prep-google-calendar")
 
 client = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],

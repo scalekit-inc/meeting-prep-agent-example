@@ -8,7 +8,9 @@ from scalekit.client import ScalekitClient
 load_dotenv()
 
 # Must match the Connection name in Scalekit (AgentKit -> Connections -> Gmail).
-CONNECTOR_NAME = "meeting-prep-gmail"
+# Override via the GMAIL_CONNECTION_NAME env var if your dashboard uses a
+# different name.
+CONNECTOR_NAME = os.environ.get("GMAIL_CONNECTION_NAME", "meeting-prep-gmail")
 
 client = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],

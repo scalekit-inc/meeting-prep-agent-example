@@ -8,7 +8,9 @@ from scalekit.client import ScalekitClient
 load_dotenv()
 
 # Must match the Connection name in Scalekit (AgentKit -> Connections -> HubSpot).
-CONNECTOR_NAME = "meeting-prep-hubspot"
+# Override via the HUBSPOT_CONNECTION_NAME env var if your dashboard uses a
+# different name.
+CONNECTOR_NAME = os.environ.get("HUBSPOT_CONNECTION_NAME", "meeting-prep-hubspot")
 
 client = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],

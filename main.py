@@ -3,8 +3,10 @@
 import os
 from datetime import datetime, timezone
 
-from dateutil import parser as dateutil_parser
 from dotenv import load_dotenv
+load_dotenv()
+
+from dateutil import parser as dateutil_parser
 from scalekit.client import ScalekitClient
 
 from deliver_brief import deliver_brief
@@ -17,8 +19,6 @@ from lookup_gmail import CONNECTOR_NAME as GMAIL_CONNECTOR
 from lookup_gmail import lookup_gmail_threads
 from lookup_slack import CONNECTOR_NAME as SLACK_CONNECTOR
 from lookup_slack import find_company_in_slack
-
-load_dotenv()
 
 _scalekit = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],
@@ -79,6 +79,9 @@ def _derive_contact_name(contact, email):
 def process_meeting(meeting):
     title = meeting["title"]
     start = meeting["start"]
+    if not meeting.get("external_attendees"):
+        log(f"SKIP {title} — no external attendees found")
+        return
     email = meeting["external_attendees"][0]
     domain = email.rsplit("@", 1)[-1]
 
