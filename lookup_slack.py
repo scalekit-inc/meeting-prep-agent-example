@@ -9,7 +9,9 @@ from scalekit.client import ScalekitClient
 load_dotenv()
 
 # Must match the Connection name in Scalekit (AgentKit -> Connections -> Slack).
-CONNECTOR_NAME = "meeting-prep-slack"
+# Override via the SLACK_CONNECTION_NAME env var if your dashboard uses a
+# different name.
+CONNECTOR_NAME = os.environ.get("SLACK_CONNECTION_NAME", "meeting-prep-slack")
 
 client = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],

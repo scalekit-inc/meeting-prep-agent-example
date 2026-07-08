@@ -1,7 +1,6 @@
 """Print the brief to the terminal and notify a Slack channel."""
 
 import os
-import sys
 
 from dotenv import load_dotenv
 from scalekit.client import ScalekitClient
@@ -9,7 +8,7 @@ from scalekit.client import ScalekitClient
 load_dotenv()
 
 # Re-use the Slack connection set up for lookups.
-CONNECTOR_NAME = "meeting-prep-slack"
+CONNECTOR_NAME = os.environ.get("SLACK_CONNECTION_NAME", "meeting-prep-slack")
 
 client = ScalekitClient(
     env_url=os.environ["SCALEKIT_ENV_URL"],
@@ -18,17 +17,6 @@ client = ScalekitClient(
 )
 
 USER_ID = os.environ["SCALEKIT_USER_ID"]
-SLACK_CHANNEL_ID = os.environ["SLACK_NOTIFICATION_CHANNEL_ID"]
-
-# Slack channel IDs start with C (public) or G (private). User IDs (U), DM IDs
-# (D), and bot/workflow IDs would silently route the brief to the wrong place.
-if not SLACK_CHANNEL_ID.startswith(("C", "G")):
-    print(
-        "Error: SLACK_NOTIFICATION_CHANNEL_ID must be a channel ID starting "
-        "with C (public) or G (private). Got:",
-        SLACK_CHANNEL_ID,
-    )
-    sys.exit(1)
 
 
 def _ensure_active_account():
@@ -52,6 +40,14 @@ def _ensure_active_account():
 
 def deliver_brief(meeting_title, brief, contact_name, company_name, meeting_date):
     """Print the brief and post it to Slack."""
+    slack_channel_id = os.environ["SLACK_NOTIFICATION_CHANNEL_ID"]
+    # Slack channel IDs start with C (public) or G (private). User IDs (U), DM
+    # IDs (D), and bot/workflow IDs would silently route the brief to the wrong place.
+    if not slack_channel_id.startswith(("C", "G")):
+        raise ValueError(
+            f"SLACK_NOTIFICATION_CHANNEL_ID must start with C or G (got {slack_channel_id!r})"
+        )
+
     header = f"Brief for {company_name} - {contact_name} - {meeting_date}"
     divider = "=" * max(len(header), 60)
 
@@ -71,5 +67,5 @@ def deliver_brief(meeting_title, brief, contact_name, company_name, meeting_date
         tool_name="slack_send_message",
         identifier=USER_ID,
         connected_account_id=account_id,
-        tool_input={"channel": SLACK_CHANNEL_ID, "text": slack_text},
+        tool_input={"channel": slack_channel_id, "text": slack_text},
     )
