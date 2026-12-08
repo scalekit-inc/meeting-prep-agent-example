@@ -21,7 +21,7 @@ from lookup_slack import CONNECTOR_NAME as SLACK_CONNECTOR
 from lookup_slack import find_company_in_slack
 
 _scalekit = ScalekitClient(
-    env_url=os.environ["SCALEKIT_ENV_URL"],
+    env_url=os.environ["SCALEKIT_ENVIRONMENT_URL"],
     client_id=os.environ["SCALEKIT_CLIENT_ID"],
     client_secret=os.environ["SCALEKIT_CLIENT_SECRET"],
 )

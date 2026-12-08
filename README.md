@@ -32,7 +32,7 @@ flowchart TD
         D["deliver_brief.py\nFormat & send"]
     end
 
-    subgraph sk["Scalekit AgentKit"]
+    subgraph sk["Scalekit"]
         oauth["OAuth token store\nPer-user · auto-refresh · no secrets in code"]
     end
 
@@ -68,7 +68,7 @@ Before you start, make sure you have:
 
 Open the [Scalekit dashboard](https://app.scalekit.com) and grab your API credentials from **Developers → Settings → API Credentials**. You'll need:
 
-- `SCALEKIT_ENV_URL`
+- `SCALEKIT_ENVIRONMENT_URL`
 - `SCALEKIT_CLIENT_ID`
 - `SCALEKIT_CLIENT_SECRET`
 
@@ -108,7 +108,7 @@ Now open `.env` and fill in your values:
 
 | Variable                        | What to put here                                                   |
 | ------------------------------- | ------------------------------------------------------------------ |
-| `SCALEKIT_ENV_URL`              | Your Scalekit environment URL (from API Credentials)               |
+| `SCALEKIT_ENVIRONMENT_URL`      | Your Scalekit environment URL (from API Credentials)               |
 | `SCALEKIT_CLIENT_ID`            | Scalekit client ID                                                 |
 | `SCALEKIT_CLIENT_SECRET`        | Scalekit client secret                                             |
 | `SCALEKIT_USER_ID`              | Your work email: this is how Scalekit ties tokens to you          |
@@ -217,8 +217,8 @@ The same brief lands in whatever channel you set as `SLACK_NOTIFICATION_CHANNEL_
 
 | Symptom | What to do |
 | ------- | ---------- |
-| `KeyError: 'SCALEKIT_ENV_URL'` | You haven't filled in `.env` yet: copy `.env.example` to `.env` and add your values. |
-| `ConnectionError` on startup | The Scalekit client connects at startup. Double-check `SCALEKIT_ENV_URL` for typos and make sure your environment is reachable. |
+| `KeyError: 'SCALEKIT_ENVIRONMENT_URL'` | You haven't filled in `.env` yet: copy `.env.example` to `.env` and add your values. |
+| `ConnectionError` on startup | The Scalekit client connects at startup. Double-check `SCALEKIT_ENVIRONMENT_URL` for typos and make sure your environment is reachable. |
 | Connector keeps showing "not active" | Open the authorization link in the same browser where you're logged into your Scalekit account, complete the flow, then run again. |
 | No external meetings found | The agent only looks 48 hours ahead and skips meetings where everyone shares your email domain. Try adding an external attendee to a test calendar event. |
 | Slack notification didn't arrive | The Slack bot needs to be a member of the target channel. Re-invite it from inside Slack if needed. |

@@ -13,7 +13,7 @@ load_dotenv()
 CONNECTOR_NAME = os.environ.get("GMAIL_CONNECTION_NAME", "meeting-prep-gmail")
 
 client = ScalekitClient(
-    env_url=os.environ["SCALEKIT_ENV_URL"],
+    env_url=os.environ["SCALEKIT_ENVIRONMENT_URL"],
     client_id=os.environ["SCALEKIT_CLIENT_ID"],
     client_secret=os.environ["SCALEKIT_CLIENT_SECRET"],
 )
